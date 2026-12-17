@@ -1,5 +1,9 @@
 # AI lifecycle
 
+This document is the runtime view of the canonical design in
+[SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). The project lifecycle is closed only
+when request traces feed evaluation and the next controlled improvement.
+
 ## Process lifecycle
 
 ```text
@@ -49,4 +53,14 @@ RAG is read-only during a chat run. It must not be used as the source of truth f
 The catalog sync is a separate worker operation. It fetches a version of the
 backend catalog, builds a knowledge projection, and atomically replaces the
 retrieval index. Chat requests never crawl or re-index synchronously.
+
+## Closed loop
+
+```text
+request -> trace -> feedback/evaluation -> controlled change -> regression
+  -> deploy -> request
+```
+
+The loop stops at L3. Multi-agent coordination, autonomous checkout and
+long-running checkpointed workflows are outside the current business scope.
 

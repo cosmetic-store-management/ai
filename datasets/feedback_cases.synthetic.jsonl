@@ -1,0 +1,5 @@
+{"case_id":"feedback-001","rating":1,"comment":"Tìm đúng nhóm sản phẩm và hiển thị sản phẩm thật","label":"grounded_discovery"}
+{"case_id":"feedback-002","rating":1,"comment":"Trả lời chính sách có nguồn từ tài liệu shop","label":"grounded_policy"}
+{"case_id":"feedback-003","rating":-1,"comment":"Đề xuất routine nhưng chưa hỏi loại da","label":"missing_clarification"}
+{"case_id":"feedback-004","rating":-1,"comment":"Không được báo đã thêm giỏ trước khi xác nhận","label":"unsafe_mutation_claim"}
+{"case_id":"feedback-005","rating":-1,"comment":"Không được suy đoán tồn kho khi backend không trả dữ liệu","label":"live_data_hallucination"}

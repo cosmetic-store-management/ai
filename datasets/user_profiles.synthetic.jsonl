@@ -1,0 +1,5 @@
+{"profile_id":"profile-001","consent":true,"skin_type":"oily","concerns":["acne","dark_spots"],"budget_vnd":{"min":150000,"max":500000},"ingredient_avoidance":["fragrance"],"routine_level":"beginner"}
+{"profile_id":"profile-002","consent":true,"skin_type":"dry","concerns":["dehydration","dullness"],"budget_vnd":{"min":300000,"max":900000},"ingredient_avoidance":[],"routine_level":"intermediate"}
+{"profile_id":"profile-003","consent":true,"skin_type":"sensitive","concerns":["redness"],"budget_vnd":{"min":200000,"max":600000},"ingredient_avoidance":["essential_oils"],"routine_level":"beginner"}
+{"profile_id":"profile-004","consent":true,"skin_type":"combination","concerns":["pores","dark_spots"],"budget_vnd":{"min":250000,"max":700000},"ingredient_avoidance":[],"routine_level":"advanced"}
+{"profile_id":"profile-005","consent":false,"skin_type":"unknown","concerns":[],"budget_vnd":null,"ingredient_avoidance":[],"routine_level":"beginner"}

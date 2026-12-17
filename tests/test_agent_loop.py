@@ -1,6 +1,6 @@
 from adapters.llm import ModelDecision, ModelMessage
 from agent.loop import AgentLoop
-from tools.registry import build_tool_registry
+from bootstrap import build_tool_registry
 
 
 class FakeLLM:
@@ -24,6 +24,6 @@ def test_single_agent_loop_decides_calls_tool_then_finishes() -> None:
     result = AgentLoop(llm, build_tool_registry(demo=True)).run(
         [ModelMessage(role="user", content="Tìm kem dưỡng")]
     )
-    assert result.content == "Đây là sản phẩm phù hợp."
+    assert result.decision.content == "Đây là sản phẩm phù hợp."
     assert llm.calls == 2
 

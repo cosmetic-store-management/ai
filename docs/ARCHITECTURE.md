@@ -1,8 +1,18 @@
 # AI application architecture
 
+Canonical design: see [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md),
+[RESPONSIBILITIES.md](RESPONSIBILITIES.md), and the project
+[GLOSSARY.md](../../GLOSSARY.md).
+
 ## Decision
 
 The AI application is a modular monolith containing one bounded single agent (L3). It is not the owner of commerce truth: the backend owns products, prices, inventory, cart, orders, and payments.
+
+The request lifecycle is explicit: `Intake -> Guard -> Classify -> Plan ->
+Execute -> Ground -> Respond -> Observe`. `Classify` produces a `RequestPlan`
+with an intent and either `direct` or `sequence` mode. A direct request uses
+one planned tool; a sequence request executes in order and pauses before any
+cart mutation for customer confirmation.
 
 ```text
 Frontend
@@ -17,20 +27,23 @@ Frontend
 
 ## Modules
 
-- `app`: HTTP delivery and process bootstrap.
-- `agent`: one shopping agent, its state, instructions, and runtime loop.
+- `bootstrap.py`: single global composition root, dependency wiring, and environment config loader (`AISettings`, `bootstrap_runtime`). Subdirectories use PEP 420 implicit namespace packages (no scattered `__init__.py` files).
+- `app`: HTTP delivery (`/health`, `/api/ai/chat`, `/api/ai/sync`, background periodic RAG sync).
+- `agent`: one shopping agent, its state, Context Engineering Level 1 sliding window (`max_history_messages`), and runtime loop (`AgentLoop.run` -> `LoopResult`).
 - `business`: shopping capabilities; no LLM or framework dependency.
-- `tools`: typed actions exposed to the agent.
-- `rag`: the only knowledge-retrieval seam; ingestion and retrieval stay here.
-- `adapters`: LLM, backend, persistence, and vector-store integrations.
-- `guardrails`: domain, output, and action safety.
-- `evaluation`: scenarios and quality metrics.
+- `tools`: 7 typed actions exposed to the agent (`search_products`, `search_knowledge`, `get_product_detail`, `list_active_promotions`, `get_cart_summary`, `prepare_add_to_cart`, `get_order_status`), with zero upward dependency on `bootstrap.py`.
+- `rag`: the only knowledge-retrieval seam; includes catalog sync (`scope="products"`), curated fresh-context platform knowledge (`rag/platform.py`, `scope="platform"`), in-memory index, and `QdrantIndex` (`rag/qdrant.py`, collection `cosmetic_knowledge`).
+- `adapters`: LLM (`LLMAdapter`, `LangChainOpenAIAdapter`) and backend HTTP API integration (`BackendCatalogAdapter`).
+- `conversation`: persistence (`PostgresConversationStore` sharing the primary `cosmetic_shop` database via `ai_messages`, plus `SqliteConversationStore` and `InMemoryConversationStore`).
+- `guardrails`: prompt-injection blocking and output secret redaction (`GuardrailPolicy`).
+- `evaluation`: golden Vietnamese dataset (`dataset.json`), `run_evaluation()`, and live benchmark (`benchmark.py`).
 
 ## Dependency rule
 
 ```text
+bootstrap -> app / agent / tools / rag / adapters / conversation / guardrails
 app -> agent -> tools -> business
-                         -> adapters
+                      -> adapters
 agent -> tools -> rag
 ```
 
@@ -66,4 +79,10 @@ tests; with one, the same chat interface uses the bounded agent loop.
 ## Single-agent rule
 
 There is one decision-maker: `ShoppingAgent`. Product search, comparison, routine recommendation, cart assistance, and RAG are tools/capabilities, not agents.
+
+## Stop rule
+
+This architecture is complete for the current business scope when the L3
+criteria in [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md) pass. Do not add an agent,
+router tier, or workflow framework merely to increase technical complexity.
 
