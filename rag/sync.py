@@ -1,5 +1,6 @@
 from adapters.backend_catalog import BackendCatalogAdapter
 from rag.ingest import products_to_documents
+from rag.platform import platform_documents
 from rag.retrieve import KnowledgeRetriever
 
 
@@ -16,7 +17,6 @@ class CatalogKnowledgeSync:
 
     def sync(self) -> int:
         products = self._catalog.fetch_products(limit=100)
-        documents = products_to_documents(products)
-        self._retriever.replace(documents)
-        return len(documents)
-
+        product_docs = products_to_documents(products)
+        self._retriever.replace([*product_docs, *platform_documents()])
+        return len(product_docs)

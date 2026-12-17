@@ -1,4 +1,3 @@
-import os
 from collections.abc import Sequence
 
 from adapters.llm import ModelDecision, ModelMessage
@@ -11,7 +10,14 @@ class LangChainOpenAIAdapter:
     packages or credentials.
     """
 
-    def __init__(self, model: str | None = None, temperature: float = 0.2) -> None:
+    def __init__(
+        self,
+        model: str = "gpt-4o-mini",
+        temperature: float = 0.2,
+        *,
+        api_key: str | None = None,
+        base_url: str | None = None,
+    ) -> None:
         try:
             from langchain_openai import ChatOpenAI
         except ImportError as error:
@@ -20,12 +26,10 @@ class LangChainOpenAIAdapter:
                 "pip install -e .[agent]"
             ) from error
 
-        api_key = os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY")
-        base_url = os.getenv("OPENAI_BASE_URL") or os.getenv("LLM_BASE_URL")
         self._model = ChatOpenAI(
             api_key=api_key,
             base_url=base_url,
-            model=model or os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL", "gpt-4o-mini"),
+            model=model,
             temperature=temperature,
         )
 

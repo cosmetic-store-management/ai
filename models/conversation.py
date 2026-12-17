@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
 
+from models.actions import PendingAction
+
 
 class ChatRequest(BaseModel):
     conversation_id: str = Field(min_length=1)
@@ -7,6 +9,7 @@ class ChatRequest(BaseModel):
     user_id: str | None = None
     page_product_id: str | None = None
     cart_id: str | None = None
+    auth_header: str | None = Field(default=None, exclude=True)
 
 
 class ProductCard(BaseModel):
@@ -26,4 +29,9 @@ class ChatResponse(BaseModel):
     message: str
     products: list[ProductCard] = []
     tool_calls: list[ToolCallRecord] = []
+    pending_actions: list[PendingAction] = []
+    intent: str = "general"
+    mode: str = "direct"
+    requires_confirmation: bool = False
+    requires_clarification: bool = False
 

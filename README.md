@@ -12,7 +12,9 @@ FastAPI delivery
   -> Adapters (LLM/backend/RAG)
 ```
 
-The AI module does not own catalog, inventory, cart, order, or payment truth. Those remain in `backend/`. The `rag/` package owns the knowledge pipeline and exposes retrieval through one interface.
+The AI module does not own catalog, inventory, cart, order, or payment truth.
+Those remain in the separately deployed Commerce Backend. The `rag/` package
+owns the knowledge pipeline and exposes retrieval through one interface.
 
 ## Current status
 
@@ -20,19 +22,27 @@ The AI module does not own catalog, inventory, cart, order, or payment truth. Th
 - Explicit agent state and tool contracts.
 - Centralized RAG interface.
 - Deterministic fallback when no LLM adapter is configured.
-- FastAPI endpoint can be added without leaking framework concerns into business logic.
+- FastAPI delivery, startup sync, periodic sync, PostgreSQL/SQLite conversation
+  adapters, Qdrant retrieval adapter, guardrails, evaluation and confirmation
+  UI are present.
+- Deterministic request classification with explicit direct/sequence planning
+  is available before tool execution.
+- The canonical ownership and stop criteria are in `docs/SYSTEM-DESIGN.md`.
 
-The default catalog adapter calls the existing backend at `BACKEND_URL`. Tests use
-`create_app(demo=True)` and never depend on a running commerce backend.
+The default catalog adapter calls the Commerce Backend at `BACKEND_URL`. Tests
+use `create_app(demo=True)` and never depend on a running commerce backend.
 
 Catalog knowledge is synchronized separately through `CatalogKnowledgeSync`;
 the chat path only reads the current knowledge projection.
 
-For a durable local run, configure an AI state database and inject
-`SqliteConversationStore`; the default test path remains in-memory.
+For a durable local run, configure `AI_STATE_DB`. For a deployed run, configure
+`AI_DATABASE_URL` for `PostgresConversationStore` and `QDRANT_URL` for
+persistent retrieval. The AI database is an AI-owned persistence store; it does
+not replace the Commerce Backend database.
 
 ```bash
 set AI_STATE_DB=ai-state.sqlite3
+set BACKEND_URL=http://localhost:3001
 uvicorn app.main:app --reload --port 8001
 ```
 
@@ -50,10 +60,16 @@ set OPENAI_API_KEY=your-key
 set OPENAI_MODEL=gpt-4o-mini
 ```
 
-Docker installs the optional agent runtime, but keeps the provider disabled
-unless `AI_LLM_PROVIDER=langchain-openai` is explicitly configured.
+Docker installs the optional agent runtime. The provider is enabled when
+`AI_LLM_PROVIDER=langchain-openai` and the provider credentials are present.
 
-## Run later
+## Definition of done
+
+The AI is considered complete for the current one-store scope when the L3
+criteria in `docs/SYSTEM-DESIGN.md` pass. The target is a reliable shopping
+assistant, not a general autonomous agent platform.
+
+## Independent deployment
 
 ```bash
 cd ai
@@ -62,4 +78,22 @@ python -m venv .venv
 pip install -e .
 uvicorn app.main:app --reload --port 8001
 ```
+
+Docker:
+
+```bash
+docker build -t cosmetic-shop-ai .
+docker run --env-file .env.docker -p 8001:8001 cosmetic-shop-ai
+```
+
+Required production contract:
+
+```env
+BACKEND_URL=https://api.example.com
+AI_DATABASE_URL=postgresql://...
+QDRANT_URL=https://qdrant.example.com
+```
+
+Do not copy Backend or Frontend source into this image. AI talks to Commerce
+Backend over HTTP only.
 
